@@ -1,0 +1,10 @@
+#cloud-config
+
+# создаю пользователя для анзибл
+users:
+  - name: ramires
+    groups: sudo
+    shell: /bin/bash
+    sudo: 'ALL=(ALL) NOPASSWD:ALL'
+    ssh_authorized_keys:
+      - ${ssh_key}

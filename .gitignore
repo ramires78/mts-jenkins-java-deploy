@@ -1,0 +1,6 @@
+.terraform/
+*.tfstate*
+*.jar
+target/
+ansible/hosts
+.DS_Store

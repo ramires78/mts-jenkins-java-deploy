@@ -1,0 +1,33 @@
+---
+- name: собираю приложение
+  hosts: build
+  become: true
+
+  tasks:
+    - name: обновляю список пактов
+      apt:
+        update_cache: true
+
+    - name: ставлю джаву и мавен
+      apt:
+        name:
+          - openjdk-17-jdk
+          - maven
+        state: present
+
+    - name: копирую исходники
+      copy:
+        src: ../app/
+        dest: /opt/app/
+
+    - name: собираю само приложение
+      command: mvn clean package
+      args:
+        chdir: /opt/app/
+
+    - name: забираю наш джарник
+      fetch:
+        src: /opt/app/target/app42.jar
+        dest: ../app42.jar
+        flat: true
+      become: false

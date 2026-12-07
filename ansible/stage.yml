@@ -1,0 +1,47 @@
+---
+- name: запускаю приложение
+  hosts: stage
+  become: true
+
+  tasks:
+    - name: обновляю пакеты
+      apt:
+        update_cache: true
+
+    - name: ставлю докер
+      apt:
+        name: docker.io
+        state: present
+
+    - name: запускаю докер
+      service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: создаю папку под приложение
+      file:
+        path: /opt/app
+        state: directory
+
+    - name: копирую джарник
+      copy:
+        src: ../app42.jar
+        dest: /opt/app/app42.jar
+
+    - name: копирую докерфайл
+      copy:
+        src: ../Dockerfile
+        dest: /opt/app/Dockerfile
+
+    - name: собираю образ докера
+      command: docker build -t app42 .
+      args:
+        chdir: /opt/app
+
+    - name: удаляю старый контейнер если он есть
+      command: docker rm -f app42
+      ignore_errors: true
+
+    - name: запускаю контейнер
+      command: docker run -d --name app42 -p 8080:8080 app42
